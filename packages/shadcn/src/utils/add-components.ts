@@ -101,41 +101,41 @@ async function addProjectComponents(
 
   registrySpinner?.succeed()
 
-  const tailwindVersion = await getProjectTailwindVersionFromConfig(config)
+  // const tailwindVersion = await getProjectTailwindVersionFromConfig(config)
 
-  tree = await massageTreeForFonts(tree, config)
+  // tree = await massageTreeForFonts(tree, config)
 
-  await updateTailwindConfig(tree.tailwind?.config, config, {
-    silent: options.silent,
-    tailwindVersion,
-  })
+  // await updateTailwindConfig(tree.tailwind?.config, config, {
+  //   silent: options.silent,
+  //   tailwindVersion,
+  // })
 
-  const overwriteCssVars = await shouldOverwriteCssVars(components, config)
-  await updateCssVars(tree.cssVars, config, {
-    cleanupDefaultNextStyles: options.isNewProject,
-    silent: options.silent,
-    tailwindVersion,
-    tailwindConfig: tree.tailwind?.config,
-    overwriteCssVars,
-    initIndex: options.baseStyle,
-  })
+  // const overwriteCssVars = await shouldOverwriteCssVars(components, config)
+  // await updateCssVars(tree.cssVars, config, {
+  //   cleanupDefaultNextStyles: options.isNewProject,
+  //   silent: options.silent,
+  //   tailwindVersion,
+  //   tailwindConfig: tree.tailwind?.config,
+  //   overwriteCssVars,
+  //   initIndex: options.baseStyle,
+  // })
 
-  // Add CSS updater
-  await updateCss(tree.css, config, {
-    silent: options.silent,
-  })
+  // // Add CSS updater
+  // await updateCss(tree.css, config, {
+  //   silent: options.silent,
+  // })
 
-  await updateEnvVars(tree.envVars, config, {
-    silent: options.silent,
-  })
+  // await updateEnvVars(tree.envVars, config, {
+  //   silent: options.silent,
+  // })
 
   await updateDependencies(tree.dependencies, tree.devDependencies, config, {
     silent: options.silent,
   })
 
-  await updateFonts(tree.fonts, config, {
-    silent: options.silent,
-  })
+  // await updateFonts(tree.fonts, config, {
+  //   silent: options.silent,
+  // })
 
   await updateFiles(tree.files, config, {
     overwrite: options.overwrite,

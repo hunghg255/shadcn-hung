@@ -194,111 +194,135 @@ export const add = new Command()
           process.exit(1)
         }
       }
+      // console.log({
+      //   options,
+      // })
 
-      let { errors, config } = await preFlightAdd(options)
+      await runInit({
+        cwd: options.cwd,
+        yes: true,
+        force: true,
+        defaults: false,
+        skipPreflight: false,
+        silent: options.silent && !hasNewRegistries,
+        isNewProject: false,
+        srcDir: options.srcDir,
+        cssVariables: options.cssVariables,
+        baseStyle: shouldInstallBaseStyle,
+        baseColor: shouldInstallBaseStyle ? undefined : "neutral",
+        components: options.components,
+      })
 
-      // No components.json file. Prompt the user to run init.
-      let initHasRun = false
-      if (errors[ERRORS.MISSING_CONFIG]) {
-        const { proceed } = await prompts({
-          type: "confirm",
-          name: "proceed",
-          message: `You need to create a ${highlighter.info(
-            "components.json"
-          )} file to add components. Proceed?`,
-          initial: true,
-        })
+      // let { errors, config } = await preFlightAdd(options)
+      // console.log({
+      //   errors,
+      //   config,
+      // })
 
-        if (!proceed) {
-          logger.break()
-          process.exit(1)
-        }
+      // // No components.json file. Prompt the user to run init.
+      // let initHasRun = false
+      // if (errors[ERRORS.MISSING_CONFIG]) {
+      //   // const { proceed } = await prompts({
+      //   //   type: "confirm",
+      //   //   name: "proceed",
+      //   //   message: `You need to create a ${highlighter.info(
+      //   //     "components.json"
+      //   //   )} file to add components. Proceed?`,
+      //   //   initial: true,
+      //   // })
 
-        config = await runInit({
-          cwd: options.cwd,
-          yes: true,
-          force: true,
-          defaults: false,
-          skipPreflight: false,
-          silent: options.silent && !hasNewRegistries,
-          isNewProject: false,
-          srcDir: options.srcDir,
-          cssVariables: options.cssVariables,
-          baseStyle: shouldInstallBaseStyle,
-          baseColor: shouldInstallBaseStyle ? undefined : "neutral",
-          components: options.components,
-        })
-        initHasRun = true
-      }
+      //   // if (!proceed) {
+      //   //   logger.break()
+      //   //   process.exit(1)
+      //   // }
 
-      let shouldUpdateAppIndex = false
+      //   config = await runInit({
+      //     cwd: options.cwd,
+      //     yes: true,
+      //     force: true,
+      //     defaults: false,
+      //     skipPreflight: false,
+      //     silent: options.silent && !hasNewRegistries,
+      //     isNewProject: false,
+      //     srcDir: options.srcDir,
+      //     cssVariables: options.cssVariables,
+      //     baseStyle: shouldInstallBaseStyle,
+      //     baseColor: shouldInstallBaseStyle ? undefined : "neutral",
+      //     components: options.components,
+      //   })
+      //   initHasRun = true
+      // }
 
-      if (errors[ERRORS.MISSING_DIR_OR_EMPTY_PROJECT]) {
-        const { projectPath, template } = await createProject({
-          cwd: options.cwd,
-          force: options.overwrite,
-          srcDir: options.srcDir,
-          components: options.components,
-        })
-        if (!projectPath) {
-          logger.break()
-          process.exit(1)
-        }
-        options.cwd = projectPath
+      // let shouldUpdateAppIndex = false
 
-        if (template === "next-monorepo") {
-          options.cwd = path.resolve(options.cwd, "apps/web")
-          config = await getConfig(options.cwd)
-        } else {
-          config = await runInit({
-            cwd: options.cwd,
-            yes: true,
-            force: true,
-            defaults: false,
-            skipPreflight: true,
-            silent: !hasNewRegistries && options.silent,
-            isNewProject: true,
-            srcDir: options.srcDir,
-            cssVariables: options.cssVariables,
-            baseStyle: shouldInstallBaseStyle,
-            baseColor: shouldInstallBaseStyle ? undefined : "neutral",
-            components: options.components,
-          })
-          initHasRun = true
+      // if (errors[ERRORS.MISSING_DIR_OR_EMPTY_PROJECT]) {
+      //   const { projectPath, template } = await createProject({
+      //     cwd: options.cwd,
+      //     force: options.overwrite,
+      //     srcDir: options.srcDir,
+      //     components: options.components,
+      //   })
+      //   if (!projectPath) {
+      //     logger.break()
+      //     process.exit(1)
+      //   }
+      //   options.cwd = projectPath
 
-          shouldUpdateAppIndex =
-            options.components?.length === 1 &&
-            !!options.components[0].match(/\/chat\/b\//)
-        }
-      }
+      //   if (template === "next-monorepo") {
+      //     options.cwd = path.resolve(options.cwd, "apps/web")
+      //     config = await getConfig(options.cwd)
+      //   } else {
+      //     config = await runInit({
+      //       cwd: options.cwd,
+      //       yes: true,
+      //       force: true,
+      //       defaults: false,
+      //       skipPreflight: true,
+      //       silent: !hasNewRegistries && options.silent,
+      //       isNewProject: true,
+      //       srcDir: options.srcDir,
+      //       cssVariables: options.cssVariables,
+      //       baseStyle: shouldInstallBaseStyle,
+      //       baseColor: shouldInstallBaseStyle ? undefined : "neutral",
+      //       components: options.components,
+      //     })
+      //     initHasRun = true
 
-      if (!config) {
-        throw new Error(
-          `Failed to read config at ${highlighter.info(options.cwd)}.`
-        )
-      }
+      //     shouldUpdateAppIndex =
+      //       options.components?.length === 1 &&
+      //       !!options.components[0].match(/\/chat\/b\//)
+      //   }
+      // }
 
-      const { config: updatedConfig } = await ensureRegistriesInConfig(
-        options.components,
-        config,
-        {
-          silent: options.silent || hasNewRegistries,
-        }
-      )
-      config = updatedConfig
+      // if (!config) {
+      //   throw new Error(
+      //     `Failed to read config at ${highlighter.info(options.cwd)}.`
+      //   )
+      // }
 
-      if (!initHasRun) {
-        await addComponents(options.components, config, {
-          ...options,
-          baseStyle: shouldInstallBaseStyle,
-        })
-      }
+      // const { config: updatedConfig } = await ensureRegistriesInConfig(
+      //   options.components,
+      //   config,
+      //   {
+      //     silent: options.silent || hasNewRegistries,
+      //   }
+      // )
+      // config = updatedConfig
+      // console.log({
+      //   config,
+      // })
+      // if (!initHasRun) {
+      //   await addComponents(options.components, config, {
+      //     ...options,
+      //     baseStyle: shouldInstallBaseStyle,
+      //   })
+      // }
 
       // If we're adding a single component and it's from the v0 registry,
       // let's update the app/page.tsx file to import the component.
-      if (shouldUpdateAppIndex) {
-        await updateAppIndex(options.components[0], config)
-      }
+      // if (shouldUpdateAppIndex) {
+      //   await updateAppIndex(options.components[0], config)
+      // }
     } catch (error) {
       logger.break()
       handleError(error)

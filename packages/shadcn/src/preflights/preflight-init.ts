@@ -51,109 +51,109 @@ export async function preFlightInit(
 
   projectSpinner?.succeed()
 
-  const frameworkSpinner = spinner(`Verifying framework.`, {
-    silent: options.silent,
-  }).start()
+  // const frameworkSpinner = spinner(`Verifying framework.`, {
+  //   silent: options.silent,
+  // }).start()
   const projectInfo = await getProjectInfo(options.cwd)
-  if (!projectInfo || projectInfo?.framework.name === "manual") {
-    errors[ERRORS.UNSUPPORTED_FRAMEWORK] = true
-    frameworkSpinner?.fail()
-    logger.break()
-    if (projectInfo?.framework.links.installation) {
-      logger.error(
-        `We could not detect a supported framework at ${highlighter.info(
-          options.cwd
-        )}.\n` +
-          `Visit ${highlighter.info(
-            projectInfo?.framework.links.installation
-          )} to manually configure your project.\nOnce configured, you can use the cli to add components.`
-      )
-    }
-    logger.break()
-    process.exit(1)
-  }
-  frameworkSpinner?.succeed(
-    `Verifying framework. Found ${highlighter.info(
-      projectInfo.framework.label
-    )}.`
-  )
+  // if (!projectInfo || projectInfo?.framework.name === "manual") {
+  //   errors[ERRORS.UNSUPPORTED_FRAMEWORK] = true
+  //   frameworkSpinner?.fail()
+  //   logger.break()
+  //   if (projectInfo?.framework.links.installation) {
+  //     logger.error(
+  //       `We could not detect a supported framework at ${highlighter.info(
+  //         options.cwd
+  //       )}.\n` +
+  //         `Visit ${highlighter.info(
+  //           projectInfo?.framework.links.installation
+  //         )} to manually configure your project.\nOnce configured, you can use the cli to add components.`
+  //     )
+  //   }
+  //   logger.break()
+  //   process.exit(1)
+  // }
+  // frameworkSpinner?.succeed(
+  //   `Verifying framework. Found ${highlighter.info(
+  //     projectInfo.framework.label
+  //   )}.`
+  // )
 
-  let tailwindSpinnerMessage = "Validating Tailwind CSS."
+  // let tailwindSpinnerMessage = "Validating Tailwind CSS."
 
-  if (projectInfo.tailwindVersion === "v4") {
-    tailwindSpinnerMessage = `Validating Tailwind CSS config. Found ${highlighter.info(
-      "v4"
-    )}.`
-  }
+  // if (projectInfo.tailwindVersion === "v4") {
+  //   tailwindSpinnerMessage = `Validating Tailwind CSS config. Found ${highlighter.info(
+  //     "v4"
+  //   )}.`
+  // }
 
-  const tailwindSpinner = spinner(tailwindSpinnerMessage, {
-    silent: options.silent,
-  }).start()
-  if (
-    projectInfo.tailwindVersion === "v3" &&
-    (!projectInfo?.tailwindConfigFile || !projectInfo?.tailwindCssFile)
-  ) {
-    errors[ERRORS.TAILWIND_NOT_CONFIGURED] = true
-    tailwindSpinner?.fail()
-  } else if (
-    projectInfo.tailwindVersion === "v4" &&
-    !projectInfo?.tailwindCssFile
-  ) {
-    errors[ERRORS.TAILWIND_NOT_CONFIGURED] = true
-    tailwindSpinner?.fail()
-  } else if (!projectInfo.tailwindVersion) {
-    errors[ERRORS.TAILWIND_NOT_CONFIGURED] = true
-    tailwindSpinner?.fail()
-  } else {
-    tailwindSpinner?.succeed()
-  }
+  // const tailwindSpinner = spinner(tailwindSpinnerMessage, {
+  //   silent: options.silent,
+  // }).start()
+  // if (
+  //   projectInfo.tailwindVersion === "v3" &&
+  //   (!projectInfo?.tailwindConfigFile || !projectInfo?.tailwindCssFile)
+  // ) {
+  //   errors[ERRORS.TAILWIND_NOT_CONFIGURED] = true
+  //   tailwindSpinner?.fail()
+  // } else if (
+  //   projectInfo.tailwindVersion === "v4" &&
+  //   !projectInfo?.tailwindCssFile
+  // ) {
+  //   errors[ERRORS.TAILWIND_NOT_CONFIGURED] = true
+  //   tailwindSpinner?.fail()
+  // } else if (!projectInfo.tailwindVersion) {
+  //   errors[ERRORS.TAILWIND_NOT_CONFIGURED] = true
+  //   tailwindSpinner?.fail()
+  // } else {
+  //   tailwindSpinner?.succeed()
+  // }
 
-  const tsConfigSpinner = spinner(`Validating import alias.`, {
-    silent: options.silent,
-  }).start()
-  if (!projectInfo?.aliasPrefix) {
-    errors[ERRORS.IMPORT_ALIAS_MISSING] = true
-    tsConfigSpinner?.fail()
-  } else {
-    tsConfigSpinner?.succeed()
-  }
+  // const tsConfigSpinner = spinner(`Validating import alias.`, {
+  //   silent: options.silent,
+  // }).start()
+  // if (!projectInfo?.aliasPrefix) {
+  //   errors[ERRORS.IMPORT_ALIAS_MISSING] = true
+  //   tsConfigSpinner?.fail()
+  // } else {
+  //   tsConfigSpinner?.succeed()
+  // }
 
-  if (Object.keys(errors).length > 0) {
-    if (errors[ERRORS.TAILWIND_NOT_CONFIGURED]) {
-      logger.break()
-      logger.error(
-        `No Tailwind CSS configuration found at ${highlighter.info(
-          options.cwd
-        )}.`
-      )
-      logger.error(
-        `It is likely you do not have Tailwind CSS installed or have an invalid configuration.`
-      )
-      logger.error(`Install Tailwind CSS then try again.`)
-      if (projectInfo?.framework.links.tailwind) {
-        logger.error(
-          `Visit ${highlighter.info(
-            projectInfo?.framework.links.tailwind
-          )} to get started.`
-        )
-      }
-    }
+  // if (Object.keys(errors).length > 0) {
+  //   if (errors[ERRORS.TAILWIND_NOT_CONFIGURED]) {
+  //     logger.break()
+  //     logger.error(
+  //       `No Tailwind CSS configuration found at ${highlighter.info(
+  //         options.cwd
+  //       )}.`
+  //     )
+  //     logger.error(
+  //       `It is likely you do not have Tailwind CSS installed or have an invalid configuration.`
+  //     )
+  //     logger.error(`Install Tailwind CSS then try again.`)
+  //     if (projectInfo?.framework.links.tailwind) {
+  //       logger.error(
+  //         `Visit ${highlighter.info(
+  //           projectInfo?.framework.links.tailwind
+  //         )} to get started.`
+  //       )
+  //     }
+  //   }
 
-    if (errors[ERRORS.IMPORT_ALIAS_MISSING]) {
-      logger.break()
-      logger.error(`No import alias found in your tsconfig.json file.`)
-      if (projectInfo?.framework.links.installation) {
-        logger.error(
-          `Visit ${highlighter.info(
-            projectInfo?.framework.links.installation
-          )} to learn how to set an import alias.`
-        )
-      }
-    }
+  //   if (errors[ERRORS.IMPORT_ALIAS_MISSING]) {
+  //     logger.break()
+  //     logger.error(`No import alias found in your tsconfig.json file.`)
+  //     if (projectInfo?.framework.links.installation) {
+  //       logger.error(
+  //         `Visit ${highlighter.info(
+  //           projectInfo?.framework.links.installation
+  //         )} to learn how to set an import alias.`
+  //       )
+  //     }
+  //   }
 
-    logger.break()
-    process.exit(1)
-  }
+  //   logger.break()
+  //   process.exit(1)
+  // }
 
   return {
     errors,

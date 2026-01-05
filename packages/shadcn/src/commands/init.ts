@@ -297,26 +297,51 @@ export async function runInit(
     return await getConfig(options.cwd)
   }
 
-  const projectConfig = await getProjectConfig(options.cwd, projectInfo)
+  // const projectConfig = await getProjectConfig(options.cwd, projectInfo)
+  // console.log({
+  //   projectConfig,
+  //   projectInfo,
+  // })
 
-  let config = projectConfig
-    ? await promptForMinimalConfig(projectConfig, options)
-    : await promptForConfig(await getConfig(options.cwd))
-
-  if (!options.yes) {
-    const { proceed } = await prompts({
-      type: "confirm",
-      name: "proceed",
-      message: `Write configuration to ${highlighter.info(
-        "components.json"
-      )}. Proceed?`,
-      initial: true,
-    })
-
-    if (!proceed) {
-      process.exit(0)
-    }
+  let config: any = {
+    $schema: "https://ui.shadcn.com/schema.json",
+    style: "default",
+    rsc: true,
+    tsx: true,
+    tailwind: {
+      config: "tailwind.config.js",
+      css: "app/globals.css",
+      baseColor: "neutral",
+      cssVariables: true,
+      prefix: "",
+    },
+    aliases: {
+      components: "@/components",
+      utils: "@/lib/utils",
+      lib: "@lib",
+      hooks: "@hooks",
+    },
   }
+
+  // // if (!options.yes) {
+  // //   const { proceed } = await prompts({
+  // //     type: "confirm",
+  // //     name: "proceed",
+  // //     message: `Write configuration to ${highlighter.info(
+  // //       "components.json"
+  // //     )}. Proceed?`,
+  // //     initial: true,
+  // //   })
+
+  // //   if (!proceed) {
+  // //     process.exit(0)
+  // //   }
+  // // }
+
+  // console.log({
+  //   config,
+  //   options,
+  // })
 
   // Prepare the list of components to be added.
   const components = [
@@ -328,7 +353,7 @@ export async function runInit(
     ...(options.components ?? []),
   ]
 
-  // Ensure registries are configured for the components we're about to add.
+  // // Ensure registries are configured for the components we're about to add.
   const fullConfigForRegistry = await resolveConfigPaths(options.cwd, config)
   const { config: configWithRegistries } = await ensureRegistriesInConfig(
     components,
@@ -337,69 +362,72 @@ export async function runInit(
       silent: true,
     }
   )
+  // console.log({
+  //   configWithRegistries,
+  // })
 
-  // Update config with any new registries found.
+  // // Update config with any new registries found.
   if (configWithRegistries.registries) {
     config.registries = configWithRegistries.registries
   }
 
-  const componentSpinner = spinner(`Writing components.json.`).start()
-  const targetPath = path.resolve(options.cwd, "components.json")
-  const backupPath = `${targetPath}${FILE_BACKUP_SUFFIX}`
+  // const componentSpinner = spinner(`Writing components.json.`).start()
+  // const targetPath = path.resolve(options.cwd, "components.json")
+  // const backupPath = `${targetPath}${FILE_BACKUP_SUFFIX}`
 
-  // Merge and keep registries at the end.
-  const mergeConfig = (base: typeof config, override: object) => {
-    const { registries, ...merged } = deepmerge(base, override)
-    return { ...merged, registries } as typeof config
-  }
+  // // Merge and keep registries at the end.
+  // const mergeConfig = (base: typeof config, override: object) => {
+  //   const { registries, ...merged } = deepmerge(base, override)
+  //   return { ...merged, registries } as typeof config
+  // }
 
-  // Merge with backup config if it exists and not using --force.
-  if (!options.force && fsExtra.existsSync(backupPath)) {
-    const existingConfig = await fsExtra.readJson(backupPath)
-    config = mergeConfig(existingConfig, config)
-  }
+  // // Merge with backup config if it exists and not using --force.
+  // if (!options.force && fsExtra.existsSync(backupPath)) {
+  //   const existingConfig = await fsExtra.readJson(backupPath)
+  //   config = mergeConfig(existingConfig, config)
+  // }
 
-  // Merge config from registry:base item.
-  if (options.registryBaseConfig) {
-    config = mergeConfig(config, options.registryBaseConfig)
-  }
+  // // Merge config from registry:base item.
+  // if (options.registryBaseConfig) {
+  //   config = mergeConfig(config, options.registryBaseConfig)
+  // }
 
-  // Make sure to filter out built-in registries.
-  // TODO: fix this in ensureRegistriesInConfig.
-  config.registries = Object.fromEntries(
-    Object.entries(config.registries || {}).filter(
-      ([key]) => !Object.keys(BUILTIN_REGISTRIES).includes(key)
-    )
-  )
+  // // Make sure to filter out built-in registries.
+  // // TODO: fix this in ensureRegistriesInConfig.
+  // config.registries = Object.fromEntries(
+  //   Object.entries(config.registries || {}).filter(
+  //     ([key]) => !Object.keys(BUILTIN_REGISTRIES).includes(key)
+  //   )
+  // )
 
-  // Write components.json.
-  await fs.writeFile(targetPath, `${JSON.stringify(config, null, 2)}\n`, "utf8")
-  componentSpinner.succeed()
+  // // Write components.json.
+  // await fs.writeFile(targetPath, `${JSON.stringify(config, null, 2)}\n`, "utf8")
+  // componentSpinner.succeed()
 
   // Add components.
-  const fullConfig = await resolveConfigPaths(options.cwd, config)
+  const fullConfig = await resolveConfigPaths(options.cwd, config as Config)
+
   await addComponents(components, fullConfig, {
     // Init will always overwrite files.
     overwrite: true,
     silent: options.silent,
     baseStyle: options.baseStyle,
-    isNewProject:
-      options.isNewProject || projectInfo?.framework.name === "next-app",
+    isNewProject: false,
   })
 
   // If a new project is using src dir, let's update the tailwind content config.
   // TODO: Handle this per framework.
-  if (options.isNewProject && options.srcDir) {
-    await updateTailwindContent(
-      ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
-      fullConfig,
-      {
-        silent: options.silent,
-      }
-    )
-  }
+  // if (options.isNewProject && options.srcDir) {
+  //   await updateTailwindContent(
+  //     ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
+  //     fullConfig,
+  //     {
+  //       silent: options.silent,
+  //     }
+  //   )
+  // }
 
-  return fullConfig
+  // return fullConfig
 }
 
 async function promptForConfig(defaultConfig: Config | null = null) {
